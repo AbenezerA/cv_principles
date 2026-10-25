@@ -5,8 +5,8 @@ from typing import Callable, List, Tuple
 
 import cv2
 import numpy as np
-import src.basic_img_processing.solutions_ata2152 as solutions
-import src.basic_img_processing.utils as utils
+import solutions_ata2152 as solutions
+import utils
 
 
 def runHW(fns: List[Tuple[str, Callable]]):
@@ -38,69 +38,57 @@ def runHW(fns: List[Tuple[str, Callable]]):
         print()
 
 
-# --------------------------------------------------------------------------
-# Walkthrough 1: Image processing
-# --------------------------------------------------------------------------
-def walkthrough1():
-    solutions.walkthrough1a()
-    solutions.walkthrough1b()
+# ==========================
+# Prologue: Image processing
+# ==========================
+def prologue():
+    solutions.prologue_a()
+    solutions.prologue_b()
 
 
-# --------------------------------------------------------------------------
-# Challenge 1: Line Detection
-# --------------------------------------------------------------------------
-def challenge1a():
-    img_list = ["line_1", "line_2", "line_3", "line_4", "line_5"]
-
+# ==============
+# Line Detection
+# Image credit: CLEVR dataset
+# ==============
+def get_edge():
+    img_list = ["clevr_1", "clevr_2", "clevr_3", "clevr_4", "clevr_5"]
     for i in range(len(img_list)):
         img = utils.imread(
             utils.get_data_path(f"{img_list[i]}.png"), cv2.IMREAD_GRAYSCALE
         )
         edge_img = solutions.find_edge_pixels(img)
 
-        # Save the edge image
-        utils.imwrite(utils.get_result_path(f"1a_edge-{img_list[i]}.png"), edge_img)
-
-        # Display the image
+        utils.imwrite(utils.get_result_path(f"edge-{img_list[i]}.png"), edge_img)
         utils.imshow(edge_img)
 
 
-def challenge1b():
-    img_list = ["line_1", "line_2", "line_3", "line_4", "line_5"]
-
+def get_accumulator():
+    img_list = ["clevr_1", "clevr_2", "clevr_3", "clevr_4", "clevr_5"]
     for i in range(len(img_list)):
         img = utils.imread(
-            utils.get_result_path(f"1a_edge-{img_list[i]}.png"), cv2.IMREAD_GRAYSCALE
+            utils.get_result_path(f"edge-{img_list[i]}.png"), cv2.IMREAD_GRAYSCALE
         )
         hough_accumulator = solutions.generate_hough_accumulator(img)
 
-        # We'd like to save the hough accumulator array as an image to
-        # visualize it. The values should be between 0 and 255 and the
-        # data type should be uint8.
+        # Save the hough accumulator array as an image to visualize.
         utils.imwrite(
-            utils.get_result_path(f"1b_accumulator-{img_list[i]}.png"),
+            utils.get_result_path(f"accumulator-{img_list[i]}.png"),
             hough_accumulator,
         )
-
-        # Display the image
         utils.imshow(hough_accumulator)
 
 
-def challenge1c():
-    img_list = ["line_1", "line_2", "line_3", "line_4", "line_5"]
-
+def get_lines():
+    img_list = ["clevr_1", "clevr_2", "clevr_3", "clevr_4", "clevr_5"]
     for i in range(len(img_list)):
         orig_img = utils.imread(utils.get_data_path(f"{img_list[i]}.png"))
         hough_img = utils.imread(
-            utils.get_result_path(f"1b_accumulator-{img_list[i]}.png"),
+            utils.get_result_path(f"accumulator-{img_list[i]}.png"),
             cv2.IMREAD_GRAYSCALE,
         )
         line_img = solutions.line_finder(orig_img, hough_img)
 
-        # Save the line image to file
-        utils.imwrite(utils.get_result_path(f"1c_line-{img_list[i]}.png"), line_img)
-
-        # Display the image
+        utils.imwrite(utils.get_result_path(f"line-{img_list[i]}.png"), line_img)
         utils.imshow(line_img)
 
 
@@ -178,10 +166,10 @@ def challenge2d():
 if __name__ == "__main__":
     REGISTRY = {
         "honesty": solutions.sign_academic_honesty_policy,
-        "walkthrough1": walkthrough1,
-        "challenge1a": challenge1a,
-        "challenge1b": challenge1b,
-        "challenge1c": challenge1c,
+        "prologue": prologue,
+        "get_edge": get_edge,
+        "get_accumulator": get_accumulator,
+        "get_lines": get_lines,
         "challenge2a": challenge2a,
         "challenge2b": challenge2b,
         "challenge2c": challenge2c,

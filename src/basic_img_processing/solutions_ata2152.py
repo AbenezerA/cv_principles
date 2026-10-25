@@ -3,7 +3,7 @@ from typing import Any, Dict, List, Tuple
 import cv2
 import matplotlib.pyplot as plt
 import numpy as np
-import src.basic_img_processing.utils as utils
+import utils
 
 # --------------------------------------------------------------------------
 # Academic Honesty Policy
@@ -24,19 +24,15 @@ def sign_academic_honesty_policy():
     )
 
 
-# --------------------------------------------------------------------------
-# Walkthrough 1: Image processing
-# --------------------------------------------------------------------------
-def walkthrough1a():
+# =============================================
+# Prologue A: Convoluation and Gaussian Smoothing
+# =============================================
+def prologue_a():
     """
-    Image processing: convolution, Gaussian smoothing
-
-    Image credit: http://commons.wikimedia.org/wiki/File:Beautiful-pink-flower_-_West_Virginia_-_ForestWander.jpg
+    Image credit: https://commons.wikimedia.org/wiki/File:016_Ocelot_in_Encontro_das_%C3%81guas_State_Park_Photo_by_Giles_Laurent.jpg
     """
-    # Load the image
-    img = utils.imread(utils.get_data_path("flower.png"))
-
-    # Convert the image to grayscale
+    # Load the image and convert it to grayscale
+    img = utils.imread(utils.get_data_path("ocelot.jpg"))
     img_gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 
     # Define the sigma values
@@ -63,34 +59,34 @@ def walkthrough1a():
         axs[(i + 1) // 2, (i + 1) % 2].axis("off")
         axs[(i + 1) // 2, (i + 1) % 2].set_title(f"sigma = {sigma[i]}")
 
-    # Set the plot layout and save the figure
+    # Save and display the resulting image
     fig.tight_layout()
-    plt.savefig(utils.get_result_path("w1a_blur-flowers.png"))
-
-    # Show result plot
+    plt.savefig(utils.get_result_path("prologue-gauss-ocelot.jpg"))
     plt.show()
 
-
-def walkthrough1b():
+# =============================================
+# Prologue B: Sobel & Canny Edge Detection
+# =============================================
+def prologue_b():
     """
     Edge detection
 
-    Image credit: CAVE Lab
+    Image credit: https://commons.wikimedia.org/wiki/File:Rolltop_desk_MET_DP106652.jpg
     """
     # Load the image
-    img = utils.imread(utils.get_data_path("hello.png"))
+    img = utils.imread(utils.get_data_path("desk.jpg"))
 
     # Display the color image
     fig, axs = plt.subplots(2, 2, figsize=(8, 8))
     axs[0, 0].imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
     axs[0, 0].axis("off")
-    axs[0, 0].set_title("Color Image")
+    axs[0, 0].set_title("Original")
 
     # Convert the image to grayscale
     gray_img = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     axs[0, 1].imshow(gray_img, cmap="gray")
     axs[0, 1].axis("off")
-    axs[0, 1].set_title("Grayscale Image")
+    axs[0, 1].set_title("Grayscale")
 
     # Sobel edge detection
     thresh = 0.05 * np.max(gray_img)
@@ -110,26 +106,16 @@ def walkthrough1b():
     axs[1, 1].axis("off")
     axs[1, 1].set_title("Canny Edge Detection")
 
-    # Save the resulting image
-    plt.savefig(utils.get_result_path("w1b_hello-edges.png"))
-
-    # Show result plot
+    # Save and display the result image
+    plt.savefig(utils.get_result_path("prologue-edge-desk.jpg"))
     plt.show()
 
 
-# --------------------------------------------------------------------------
-# Challenge 1: Line Detection
-# --------------------------------------------------------------------------
+# =============================================
+# Line Detection
+# =============================================
 def find_edge_pixels(img: np.ndarray) -> np.ndarray:
-    """
-    Use the Canny edge detection function from OpenCV
-
-    Args:
-        img (np.ndarray): The input image.
-
-    Returns:
-        np.ndarray: The edge image returned by Canny.
-    """
+    """Generate edge image via Canny edge detection."""
     thresh1 = 0.25 * np.max(img)
     thresh2 = 0.6 * np.max(img)
     edge_img = cv2.Canny(img, thresh1, thresh2)
@@ -137,15 +123,7 @@ def find_edge_pixels(img: np.ndarray) -> np.ndarray:
 
 
 def generate_hough_accumulator(edge_img: np.ndarray) -> np.ndarray:
-    """
-    Generate the Hough accumulator for the edge image.
-
-    Args:
-        edge_img (np.ndarray): The edge image resultant from Canny edge detection.
-
-    Returns:
-        np.ndarray: The Hough accumulator (scaled from 0 to 255).
-    """
+    """Generate the Hough accumulator for the given edge image."""
     rows, cols = edge_img.shape
     rho_max = int(np.round(np.sqrt(rows**2 + cols**2)))  # rho_max = diagonal of image
 
@@ -166,16 +144,7 @@ def generate_hough_accumulator(edge_img: np.ndarray) -> np.ndarray:
 
 
 def line_finder(orig_img: np.ndarray, hough_img: np.ndarray) -> np.ndarray:
-    """
-    Find the lines in the original image using the Hough accumulator.
-
-    Args:
-        orig_img (np.ndarray): The original image to find lines in.
-        hough_img (np.ndarray): The Hough accumulator.
-
-    Returns:
-        np.ndarray: The original image overlaid with lines.
-    """
+    """Find the lines in the original image using the Hough accumulator."""
     rows, cols = hough_img.shape
     half_accumulator_rows = rows // 2
     theta_range = np.linspace(0, np.pi, 400)
