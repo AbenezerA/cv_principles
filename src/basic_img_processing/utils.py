@@ -170,7 +170,7 @@ def binarize(
     return binary_img
 
 
-def get_radii(debug: bool = False) -> Dict[int, Dict[str, Any]]:
+def get_baseline_radii(debug: bool = False) -> Dict[int, Dict[str, Any]]:
     """
     Find the radius of each coin in `coins_1.png`.
 

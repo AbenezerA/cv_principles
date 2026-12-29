@@ -5,29 +5,17 @@ from typing import Callable, List, Tuple
 
 import cv2
 import numpy as np
-import solutions_ata2152 as solutions
+import processors_impl as processors
 import utils
 
 
-def runHW(fns: List[Tuple[str, Callable]]):
+def run(fns: List[Tuple[str, Callable]]):
     """
-    runHW is the "main" interface that lets you execute all the
-    walkthroughs and challenges in this homework. It lists a set of
-    functions corresponding to the problems that need to be solved.
-
-    This file also serves as specifications for the functions
-    you are asked to implement. In some cases, your submissions will be
-    autograded.  Thus, it is critical that you adhere to all the specified
-    function signatures.
-
-    Before your submssion, make sure you can run all functions without any
-    error.
-
     Usage:
-    python runHW -h                               : show help and list all the registered functions
-    python runHW --run_fn honesty                 : execute a specific function
-    python runHW --run_fn honesty walkthrough1    : execute a set of specific functions
-    python runHW --run_all                        : execute all the registered functions
+    python run.py -h                               : show help and list all the registered functions
+    python run.py --run_fn prologue                : execute a specific function
+    python run.py --run_fn prologue get_edge       : execute a set of specific functions
+    python run.py --run_all                        : execute all the registered functions
     """
     np.set_printoptions(precision=4, suppress=True)
 
@@ -38,12 +26,12 @@ def runHW(fns: List[Tuple[str, Callable]]):
         print()
 
 
-# ==========================
+# ===========================================================================
 # Prologue: Image processing
-# ==========================
+# ===========================================================================
 def prologue():
-    solutions.prologue_a()
-    solutions.prologue_b()
+    processors.prologue_a()   # Convolution and Gaussian Smoothing
+    processors.prologue_b()   # Line Detection
 
 
 # ===========================================================================
@@ -56,7 +44,7 @@ def get_edge():
         img = utils.imread(
             utils.get_data_path(f"{img_list[i]}.png"), cv2.IMREAD_GRAYSCALE
         )
-        edge_img = solutions.find_edge_pixels(img)
+        edge_img = processors.find_edge_pixels(img)
 
         utils.imwrite(utils.get_result_path(f"edge-{img_list[i]}.png"), edge_img)
         utils.imshow(edge_img)
@@ -68,7 +56,7 @@ def get_accumulator():
         img = utils.imread(
             utils.get_result_path(f"edge-{img_list[i]}.png"), cv2.IMREAD_GRAYSCALE
         )
-        hough_accumulator = solutions.generate_hough_accumulator(img)
+        hough_accumulator = processors.generate_hough_accumulator(img)
 
         # Save the hough accumulator array as an image to visualize.
         utils.imwrite(
@@ -86,78 +74,85 @@ def get_lines():
             utils.get_result_path(f"accumulator-{img_list[i]}.png"),
             cv2.IMREAD_GRAYSCALE,
         )
-        line_img = solutions.line_finder(orig_img, hough_img)
+        line_img = processors.line_finder(orig_img, hough_img)
 
         utils.imwrite(utils.get_result_path(f"line-{img_list[i]}.png"), line_img)
         utils.imshow(line_img)
 
 
-# --------------------------------------------------------------------------
-# Challenge 2: Coin Counting
-# --------------------------------------------------------------------------
-def challenge2a():
-    # Get the radii of coins and print to stdout
-    utils.get_radii(debug=True)
+# ===========================================================================
+# Coin Counting and Detection
+# ===========================================================================
+def get_radii():
+    # Get the radii of coins in coins_1.png for use as a baseline for the rest 
+    # of the coin counting methods, and print them to stdout.
+    utils.get_baseline_radii(debug=True)
 
 
-def challenge2b():
-    # Get the radii of coins
-    coins_info = utils.get_radii(debug=False)
+def detect_coins_2():
+    # Get baseline radii
+    coins_info = utils.get_baseline_radii(debug=False)
 
-    # Circle Hough Transform
+    # Generate circle Hough Transform accumulator
     img_name = "coins_2"
     img = utils.imread(utils.get_data_path(f"{img_name}.png"))
-    coin_hough = solutions.generate_coin_hough_accumulator_2b(img, coins_info)
-    detected_coins = solutions.coin_finder_2b(coin_hough)
+    coin_hough = processors.generate_coin_hough_accumulator(img, coins_info)
+
+    # Detect coins from the Hough accumulator
+    detected_coins = processors.find_coins(coin_hough)
+
+    # Annotate the detected coins using different colors
     coin_img = utils.annotate_coins(img, detected_coins, coins_info, radius_range=10)
-    total_value = solutions.get_total_value_2b(coins_info, detected_coins)
+
+    # Calculate the total monetary value of the detected coins
+    total_value = processors.get_coin_value(coins_info, detected_coins)
     print(f"Total value detected: ${total_value}")
     print(f"Actual total value: $2.05")
 
     # Save the circle image
-    utils.imwrite(utils.get_result_path(f"2b_coins-{img_name}.png"), coin_img)
+    utils.imwrite(utils.get_result_path(f"detected-{img_name}.png"), coin_img)
 
     # Display the image
     utils.imshow(coin_img)
 
 
-def challenge2c():
-    # Get the radii of coins
-    coins_info = utils.get_radii(debug=False)
+def detect_coins_3():
+    # Get baseline radii
+    coins_info = utils.get_baseline_radii(debug=False)
 
     # Circle Hough Transform
     img_name = "coins_3"
     img = utils.imread(utils.get_data_path(f"{img_name}.png"))
-    coin_hough = solutions.generate_coin_hough_accumulator_2c(img, coins_info)
-    detected_coins = solutions.coin_finder_2c(coin_hough)
+    coin_hough = processors.generate_coin_hough_accumulator(img, coins_info)
+    detected_coins = processors.find_coins(coin_hough)
     coin_img = utils.annotate_coins(img, detected_coins, coins_info, radius_range=10)
-    total_value = solutions.get_total_value_2c(coins_info, detected_coins)
+    total_value = processors.get_coin_value(coins_info, detected_coins, radius_range=10)
     print(f"Total value detected: ${total_value}")
     print(f"Actual total value: $2.9")
 
     # Save the circle image
-    utils.imwrite(utils.get_result_path(f"2c_coins-{img_name}.png"), coin_img)
+    utils.imwrite(utils.get_result_path(f"detected-{img_name}.png"), coin_img)
 
     # Display the image
     utils.imshow(coin_img)
 
 
-def challenge2d():
-    # Get the radii of coins
-    coins_info = utils.get_radii(debug=False)
+def detect_coins_4():
+    # Get baseline radii
+    coins_info = utils.get_baseline_radii(debug=False)
 
     # Circle Hough Transform
     img_name = "coins_4"
     img = utils.imread(utils.get_data_path(f"{img_name}.png"))
-    coin_hough = solutions.generate_coin_hough_accumulator_2d(img, coins_info)
-    detected_coins = solutions.coin_finder_2d(coin_hough)
+    coin_hough = processors.generate_coin_hough_accumulator_coins_4(img, coins_info)
+    detected_coins = processors.find_coins(coin_hough)
     coin_img = utils.annotate_coins(img, detected_coins, coins_info, radius_range=10)
-    total_value = solutions.get_total_value_2d(coins_info, detected_coins)
+    total_value = processors.get_coin_value(coins_info, detected_coins, radius_range=10)
     print(f"Total value detected: ${total_value}")
     print(f"Actual total value: $2.9")
 
     # Save the circle image
-    utils.imwrite(utils.get_result_path(f"2d_coins-{img_name}.png"), coin_img)
+    utils.imwrite(utils.get_result_path(f"detected-{img_name}.png"), coin_img)
 
     # Display the image
     utils.imshow(coin_img)
@@ -165,15 +160,14 @@ def challenge2d():
 
 if __name__ == "__main__":
     REGISTRY = {
-        "honesty": solutions.sign_academic_honesty_policy,
         "prologue": prologue,
         "get_edge": get_edge,
         "get_accumulator": get_accumulator,
         "get_lines": get_lines,
-        "challenge2a": challenge2a,
-        "challenge2b": challenge2b,
-        "challenge2c": challenge2c,
-        "challenge2d": challenge2d,
+        "get_radii": get_radii,
+        "detect_coins_2": detect_coins_2,
+        "detect_coins_3": detect_coins_3,
+        "detect_coins_4": detect_coins_4,
     }
 
     parser = argparse.ArgumentParser(
@@ -195,11 +189,11 @@ if __name__ == "__main__":
     args = parser.parse_args()
     assert (
         args.run_fn is not None or args.run_all is True
-    ), "Script expects arguments! See `python runHW{...}.py -h` for help."
+    ), "Script expects arguments! See `python run.py -h` for help."
 
     if args.run_all:
         fns = list(REGISTRY.items())
     else:
         fns = [(fn_name, REGISTRY[fn_name]) for fn_name in args.run_fn]
 
-    runHW(fns)
+    run(fns)
