@@ -46,10 +46,10 @@ def prologue():
     solutions.prologue_b()
 
 
-# ==============
+# ===========================================================================
 # Line Detection
-# Image credit: CLEVR dataset
-# ==============
+# Image credit: CLEVR dataset (https://cs.stanford.edu/people/jcjohns/clevr/)
+# ===========================================================================
 def get_edge():
     img_list = ["clevr_1", "clevr_2", "clevr_3", "clevr_4", "clevr_5"]
     for i in range(len(img_list)):

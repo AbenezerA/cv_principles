@@ -25,7 +25,7 @@ def sign_academic_honesty_policy():
 
 
 # =============================================
-# Prologue A: Convoluation and Gaussian Smoothing
+# Prologue A: Convolution and Gaussian Smoothing
 # =============================================
 def prologue_a():
     """
@@ -69,8 +69,6 @@ def prologue_a():
 # =============================================
 def prologue_b():
     """
-    Edge detection
-
     Image credit: https://commons.wikimedia.org/wiki/File:Rolltop_desk_MET_DP106652.jpg
     """
     # Load the image
@@ -174,9 +172,9 @@ def line_finder(orig_img: np.ndarray, hough_img: np.ndarray) -> np.ndarray:
     return orig_img
 
 
-# --------------------------------------------------------------------------
-# Challenge 2: Coin Counting
-# --------------------------------------------------------------------------
+# =============================================
+# Coin Counting
+# =============================================
 def generate_coin_hough_accumulator_2b(
     orig_img: np.ndarray,
     coins_info: Dict[int, Dict[str, Any]],
