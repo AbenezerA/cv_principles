@@ -24,9 +24,9 @@ def sign_academic_honesty_policy():
     )
 
 
-# =============================================
-# Prologue A: Convoluation and Gaussian Smoothing
-# =============================================
+# ==============================================
+# Prologue A: Convolution and Gaussian Smoothing
+# ==============================================
 def prologue_a():
     """
     Image credit: https://commons.wikimedia.org/wiki/File:016_Ocelot_in_Encontro_das_%C3%81guas_State_Park_Photo_by_Giles_Laurent.jpg
@@ -69,8 +69,6 @@ def prologue_a():
 # =============================================
 def prologue_b():
     """
-    Edge detection
-
     Image credit: https://commons.wikimedia.org/wiki/File:Rolltop_desk_MET_DP106652.jpg
     """
     # Load the image
@@ -174,10 +172,10 @@ def line_finder(orig_img: np.ndarray, hough_img: np.ndarray) -> np.ndarray:
     return orig_img
 
 
-# --------------------------------------------------------------------------
-# Challenge 2: Coin Counting
-# --------------------------------------------------------------------------
-def generate_coin_hough_accumulator_2b(
+# =============================================
+# Coin Counting
+# =============================================
+def generate_coin_hough_accumulator(
     orig_img: np.ndarray,
     coins_info: Dict[int, Dict[str, Any]],
     radius_range: int = 0,
@@ -218,7 +216,7 @@ def generate_coin_hough_accumulator_2b(
     return accumulator
 
 
-def coin_finder_2b(
+def find_coins(
     coin_hough: Dict[Tuple[int, int, int], int]
 ) -> List[Tuple[int, int, int, int]]:
     """
@@ -272,13 +270,13 @@ def coin_finder_2b(
     return detected_coins
 
 
-def get_total_value_2b(
+def get_coin_value(
     coins_info: Dict[int, Dict[str, Any]],
     detected_coins: List[Tuple[int, int, int, int]],
     radius_range: int = 10,
 ) -> float:
     """
-    Find the total value of all the detected coins
+    Find the total monetary value of all the detected coins
 
     Args:
         coins_info (Dict[int, Dict[str, Any]]): The dictionary containing the information
@@ -297,65 +295,7 @@ def get_total_value_2b(
     return round(total_value, 2)
 
 
-def generate_coin_hough_accumulator_2c(
-    orig_img: np.ndarray,
-    coins_info: Dict[int, Dict[str, Any]],
-    radius_range: int = 0,
-) -> Dict[Tuple[int, int, int], int]:
-    """
-    Generate the Circle Hough accumulators for coin detection
-
-    Args:
-        orig_img (np.ndarray): The original image to find coins in.
-        coins_info (Dict[int, Dict[str, Any]]): The dictionary containing the information
-            of coins.
-        radius_range (int, optional): The range of radius to search for. Defaults to 0.
-
-    Returns:
-        Dict[Tuple[int, int, int], int]: The Circle Hough accumulator. A dictionary mapping the
-            (centroid_x, centroid_y, radius) to the number of votes.
-    """
-    return generate_coin_hough_accumulator_2b(orig_img, coins_info, radius_range)
-
-
-def coin_finder_2c(
-    coin_hough: Dict[Tuple[int, int, int], int]
-) -> List[Tuple[int, int, int, int]]:
-    """
-    Find the coins using the Circle Hough accumulator.
-
-    Args:
-        coin_hough (Dict[Tuple[int, int, int], int]): The Circle Hough accumulator. A dictionary mapping the
-            (centroid_x, centroid_y, radius) to the number of votes.
-
-    Returns:
-        List[Tuple[int, int, int, int]]: Information of the detected coins -- a list of (x, y, r, votes).
-    """
-    return coin_finder_2b(coin_hough)
-
-
-def get_total_value_2c(
-    coins_info: Dict[int, Dict[str, Any]],
-    detected_coins: List[Tuple[int, int, int, int]],
-    radius_range: int = 10,
-) -> float:
-    """
-    Find the total value of all the detected coins
-
-    Args:
-        coins_info (Dict[int, Dict[str, Any]]): The dictionary containing the information
-            of coins.
-        detected_coins (List[Tuple[int, int, int, int]]): Information of the detected coins -- a
-            list of (x, y, r, votes).
-        radius_range (int, optional): The range of radius to search for. Defaults to 10.
-
-    Returns:
-        float: The total value in USD.
-    """
-    return get_total_value_2b(coins_info, detected_coins, radius_range)
-
-
-def generate_coin_hough_accumulator_2d(
+def generate_coin_hough_accumulator_coins_4(
     orig_img: np.ndarray,
     coins_info: Dict[int, Dict[str, Any]],
     radius_range: int = 0,
@@ -408,39 +348,3 @@ def generate_coin_hough_accumulator_2d(
 
     return accumulator
 
-
-def coin_finder_2d(
-    coin_hough: Dict[Tuple[int, int, int], int]
-) -> List[Tuple[int, int, int, int]]:
-    """
-    Find the coins using the Circle Hough accumulator.
-
-    Args:
-        coin_hough (Dict[Tuple[int, int, int], int]): The Circle Hough accumulator. A dictionary mapping the
-            (centroid_x, centroid_y, radius) to the number of votes.
-
-    Returns:
-        List[Tuple[int, int, int, int]]: Information of the detected coins -- a list of (x, y, r, votes).
-    """
-    return coin_finder_2b(coin_hough)
-
-
-def get_total_value_2d(
-    coins_info: Dict[int, Dict[str, Any]],
-    detected_coins: List[Tuple[int, int, int, int]],
-    radius_range: int = 10,
-) -> float:
-    """
-    Find the total value of all the detected coins
-
-    Args:
-        coins_info (Dict[int, Dict[str, Any]]): The dictionary containing the information
-            of coins.
-        detected_coins (List[Tuple[int, int, int, int]]): Information of the detected coins -- a
-            list of (x, y, r, votes).
-        radius_range (int, optional): The range of radius to search for. Defaults to 10.
-
-    Returns:
-        float: The total value in USD.
-    """
-    return get_total_value_2b(coins_info, detected_coins, radius_range)
